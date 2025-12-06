@@ -1,0 +1,42 @@
+services:
+    nginx:
+        build:
+            context: ./build/nginx
+            args:
+                - NGINX_TAG=${NGINX_TAG}
+        ports:
+            - 80:80
+        networks:
+            default:
+                aliases:
+                    - ${SERVER_NAME}
+        volumes:
+            - ./_volumes/app:/var/www/html
+        environment:
+            - SERVER_NAME=${SERVER_NAME}
+        depends_on:
+            - php
+
+    php:
+        build:
+            context: ./build/php
+            args:
+                - PHP_TAG=${PHP_TAG}
+        volumes:
+            - ./_volumes/app:/var/www/html
+        environment:
+            - PHP_USER_ID=${PHP_USER_ID}
+        depends_on:
+            - mysql
+
+    mysql:
+        image: mariadb:${MYSQL_TAG}
+        ports:
+            - 3306:3306
+        volumes:
+            - ./_volumes/mysql:/var/lib/mysql
+        environment:
+            - MYSQL_DATABASE=${MYSQL_DATABASE}
+            - MYSQL_USER=${MYSQL_USER}
+            - MYSQL_PASSWORD=${MYSQL_PASSWORD}
+            - MYSQL_ROOT_PASSWORD=${MYSQL_ROOT_PASSWORD}
